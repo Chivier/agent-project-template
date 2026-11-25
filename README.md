@@ -1,43 +1,51 @@
 # Agent Project Template
 
-通过 GitHub 的 **Use this template** 建仓并克隆。使用 Git 和 Python 3.9 或更新版本，在仓库中执行以下命令。
+Create a repository using **Use this template** on GitHub, then clone it. Run these commands from the clone with Git and Python 3.9 or later.
 
 ```sh
-python3 scripts/plan.py new '交付一个可验证的目标'
+python3 scripts/plan.py new 'Deliver a verifiable milestone'
 python3 scripts/plan.py board
 python3 scripts/plan.py next
 ```
 
-`new` 初始化 `.dev/`、`.lint/` 和 `.plan/p1/`。后续按已有最大编号创建 `p2`、`p3` 等目录。一个 Git clone 的 worktree 共用主工作区里的计划。同一项目有多台机器时，选择一个 clone 新建轮次，其他工作区按任务 ID 交接。
+`new` initializes `.dev/`, `.lint/`, and `.plan/p1/`. Each subsequent run allocates the next number after the highest existing iteration. Linked worktrees share the plan directories in the primary worktree. For projects with separate clones, use one clone to create iterations and refer to tasks by ID across workspaces.
 
-## 本轮怎么维护
+## Maintain an Iteration
 
-把目标、边界和设计写进 `.plan/pN/PLAN.md`，把可独立验收的工作填入同目录的 `tasks.json`。
+Write the goal, scope, and design in `.plan/pN/PLAN.md`. Put independently verifiable tasks in `tasks.json` in the same directory.
 
 ```json
 [
   {
     "id": 1,
-    "title": "编写并运行导入样例",
+    "title": "Write and run an import example",
     "status": "todo",
     "depends_on": [],
-    "verify": "同一份样例重复导入后只出现一张任务卡"
+    "verify": "Import the same example twice and confirm that only one task card appears"
   }
 ]
 ```
 
-任务 ID 是本轮内的正整数，引用时用 `p1.1`。依赖填写同轮的任务 ID。`next` 按清单顺序给出第一个依赖已完成的 `todo`。看板有 `todo`、`doing`、`blocked` 和 `done` 四列。卡在外部条件时填写 `blocked_reason`，完成后填写 `evidence`。`board`、`next` 和 `export` 默认读最新已初始化的轮次，也可以显式传 `p1`。
+Task IDs are positive integers within an iteration. Refer to tasks as `p1.1`, and list dependencies by their IDs within the same iteration. `next` returns the first `todo` item whose dependencies are complete. The four board columns are `todo`, `doing`, `blocked`, and `done`. Add `blocked_reason` when blocked and `evidence` when done. `board`, `next`, and `export` default to the latest initialized iteration and also accept an explicit iteration such as `p1`.
 
-这个模型借用了 Task Master 的任务 ID、依赖和验收策略。足够独立的子任务直接拆成卡片。参见 [Task Master 的任务结构](https://github.com/eyaltoledano/claude-task-master/blob/main/docs/task-structure.md)。
+The model borrows task IDs, dependencies, and verification steps from Task Master. Give independent subtasks their own cards. See [Task Master's task structure](https://github.com/eyaltoledano/claude-task-master/blob/main/docs/task-structure.md).
 
-## Daily Session 交接
+## Daily Session Handoff
 
 ```sh
 python3 scripts/plan.py export p1 > .plan/p1/board.json
 ```
 
-导出在本地完成。v1 交接包包含 `version`、从 GitHub `origin` 的 HTTPS 或 SSH 地址归一化得到的 `project_key`、`iteration` 和 `tasks`。每张卡导出 `id`、`title`、`status` 和 `depends_on`。准备导入时检查卡片标题，验收细节、纠错和开发内容留在项目工作区。
+The export runs locally. The v1 payload contains `version`, `project_key`, `iteration`, and `tasks`. The project key comes from the HTTPS or SSH URL of the GitHub `origin` remote. Each card exports `id`, `title`, `status`, and `depends_on`. Review the titles before import and keep verification details, corrections, and development notes in the workspace.
 
-站点接入以部署进度为准。导入完成后，在 `PLAN.md` 记下看板链接，以站点中的任务状态为准。本地 `board` 仍可查看导入时的快照。
+Import is available once the Daily Session deployment supports it. After import, record the board link in `PLAN.md` and manage the iteration's status in Daily Session. The local `board` command continues to show the handoff snapshot.
 
-已有项目可先采用 [AGENTS.md](AGENTS.md) 和 `.gitignore` 的目录约定，再从项目工作区运行此仓库的 `scripts/plan.py`。新建计划会使用本模板的 [PLAN.md](templates/plan/PLAN.md)。
+## ContextBase
+
+If your project uses ContextBase, add a **ContextBase project home** link here to the project's collection or index. Use `.dev/contextbase.md` for a link meant only for the local workspace. The ContextBase MCP connector can read and update that project's durable knowledge. Local planning commands work independently.
+
+Keep accepted decisions, runbooks, and verified findings in ContextBase. Link each update to its supporting evidence. Refer to the active plan or Daily Session for task status. The agent workflow for fetching, patching, and verifying pages is in the [agent guide](AGENTS.md#contextbase).
+
+## Use in an Existing Repository
+
+Adopt the workspace conventions in [AGENTS.md](AGENTS.md) and `.gitignore`, then run this repository's `scripts/plan.py` from the target working copy. New iterations use the [plan template](templates/plan/PLAN.md).

@@ -1,21 +1,29 @@
-# Agent 工作约定
+# Agent Guide
 
-## 工作目录
+## Workspace
 
-- `.dev/` 保存开发草稿、实验和调试笔记。产品代码和共享文档提交到项目的常规目录。
-- `.plan/pN/PLAN.md` 写本轮目标、范围、设计决策和验收。`tasks.json` 记录可独立验收的任务和依赖。
-- `.lint/checks.md` 记录单测之外的检查、运行方式和结果。`.lint/corrections.md` 记录纠错，写清观察、正确做法和复验结果。有对应命令或产物时附上引用。
+- Use `.dev/` for development drafts, experiments, and debugging notes. Keep product code and shared documentation in the project's regular tracked directories.
+- Use `.plan/pN/PLAN.md` for the iteration goal, scope, design decisions, and acceptance criteria. Use `tasks.json` for independently verifiable tasks and their dependencies.
+- Use `.lint/checks.md` for checks beyond unit tests. Record how to run each check and what it showed. In `.lint/corrections.md`, record what went wrong, how to correct it, and how the correction was verified. Reference commands or artifacts where available.
 
-这三个目录由 Git 忽略。单测和团队共用的检查入口随源码提交。开工前读本轮的计划及与任务有关的纠错记录。
+Git ignores all three directories. Commit unit tests and shared check commands alongside the source. Before starting work, read the active plan and corrections relevant to the task.
 
-## 计划与看板
+## Planning and Kanban
 
 ```sh
-python3 scripts/plan.py new '本轮目标'
+python3 scripts/plan.py new 'Iteration goal'
 python3 scripts/plan.py next
 python3 scripts/plan.py board
 ```
 
-只有开始新一轮时执行 `new`。在现有轮次内更新 `tasks.json`，保留已有编号。等依赖完成再开始任务，卡住时写 `blocked_reason`，验收通过后写 `evidence` 并标为 `done`。`board` 从任务清单生成，无需手写另一份看板。
+Run `new` when starting a new iteration. Keep existing IDs when updating `tasks.json`. Start a task once its dependencies are complete. Fill in `blocked_reason` when blocked. Record `evidence` and mark the task `done` once verification passes. The `board` command renders the task list directly.
 
-进入站点管理的轮次在 `PLAN.md` 记录站点链接。以站点状态为准，本地任务清单保留为交接时的快照。字段说明和交接格式见 [README](README.md)。
+After handing off an iteration to Daily Session, record the board link in `PLAN.md`. Maintain task status in Daily Session and keep the local task list as the handoff snapshot. See the [README](README.md#daily-session-handoff) for the export format.
+
+## ContextBase
+
+For projects that use ContextBase, fetch the project home linked in `README.md` or `.dev/contextbase.md` before working from shared project knowledge. Use the ContextBase MCP connector and scope document searches to the verified project collection.
+
+When work changes an accepted decision, a runbook, or a verified finding, update the relevant page within the scope of the task. Fetch its latest text, patch the affected section with `update_document` in `patch` mode, then fetch it again to confirm the edit. Link to the source commit or verification artifact and keep open questions explicit. Add a page under the project home only when the knowledge has no suitable existing home. Set the title in the page's title field and start the body with text or a lower-level heading.
+
+Keep live task status in the active plan or Daily Session board, and leave local logs in the workspace. If the project home or connector is unavailable, record any pending knowledge update in the active plan's handoff section.
