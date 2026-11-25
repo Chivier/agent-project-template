@@ -1,0 +1,9 @@
+/.dev/
+/.plan/
+/.lint/
+!/AGENTS.md
+.DS_Store
+__pycache__/
+.env
+.env.*
+!.env.example
