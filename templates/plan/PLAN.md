@@ -1,15 +1,15 @@
-## 目标与范围
+## Goal and Scope
 
-写明本轮要交付的可验证结果、边界和已有约束。
+State the verifiable result this iteration delivers, its boundaries, and existing constraints.
 
-## 设计决策
+## Design Decisions
 
-记录涉及实现或协作的决定及原因。任务的顺序和状态写入 `tasks.json`。
+Record decisions that affect implementation or collaboration, with the reason for each. Keep task order and status in `tasks.json`.
 
-## 验收
+## Acceptance
 
-列出证明结果可用的命令或操作。单测之外的执行记录放在 `.lint/checks.md`。
+List the commands or actions that show the result works. Record runs of checks beyond unit tests in `.lint/checks.md`.
 
-## 交接
+## Handoff
 
-记录带入下一轮的事项。若交给 Daily Session 管理，在此记录看板链接。
+Note what carries over to the next iteration. If Daily Session manages this iteration, record the board link here.

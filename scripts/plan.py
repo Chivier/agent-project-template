@@ -18,6 +18,7 @@ GITHUB_ORIGIN = re.compile(
     r"([a-z0-9-]+)/([a-z0-9_.-]+)/?",
     re.IGNORECASE | re.ASCII,
 )
+WORKSPACE = (".dev", ".plan", ".lint")
 COLUMNS = ("todo", "doing", "blocked", "done")
 EXPORT_FIELDS = ("id", "title", "status", "depends_on")
 PLAN_TEMPLATE = Path(__file__).resolve().parents[1] / "templates/plan/PLAN.md"
@@ -49,11 +50,44 @@ def iteration_numbers(plans: Path) -> list[int]:
     ]
 
 
+def is_ignored(root: Path, name: str) -> bool:
+    # The trailing component makes Git treat the directory as one even before it exists.
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "--no-index", f"{name}/probe"], cwd=root, capture_output=True
+    )
+    if result.returncode not in (0, 1):
+        raise ValueError("Git could not evaluate the project's ignore rules.")
+    return result.returncode == 0
+
+
+def ignore_workspace(root: Path) -> None:
+    missing = [name for name in WORKSPACE if not is_ignored(root, name)]
+    if missing:
+        path = root / ".gitignore"
+        current = path.read_bytes() if path.exists() else b""
+        separator = b"" if not current else b"\n" if current.endswith(b"\n") else b"\n\n"
+        entries = "".join(f"/{name}/\n" for name in missing)
+        with path.open("ab") as file:
+            file.write(separator + f"# Local agent workspace.\n{entries}".encode())
+        print(f"plan: added {', '.join(missing)} to .gitignore", file=sys.stderr)
+        if still := [name for name in missing if not is_ignored(root, name)]:
+            raise ValueError(f"Git still does not ignore {', '.join(still)}. Check the ignore rules.")
+
+    tracked = [name for name in WORKSPACE if git("ls-files", "--", name, cwd=root)]
+    if tracked:
+        print(
+            f"plan: Git still tracks files in {', '.join(tracked)}. To untrack them and keep "
+            f"the local copies, run: git rm -r --cached {' '.join(tracked)}",
+            file=sys.stderr,
+        )
+
+
 def new_iteration(root: Path, plans: Path, title: str) -> Path:
     title = title.strip()
     if not title or len(title.splitlines()) != 1:
         raise ValueError("Enter a one-line iteration title.")
     template = PLAN_TEMPLATE.read_text(encoding="utf-8")
+    ignore_workspace(root)
     for directory in (root / ".dev", root / ".lint", plans):
         directory.mkdir(exist_ok=True)
 
